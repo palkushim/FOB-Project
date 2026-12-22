@@ -18,3 +18,35 @@ MovieLens without changing the models or the API:
 | `ratings.csv` | `user_id`, `item_id`, `rating` (1 to 5), `timestamp` |
 
 Data files are not committed. Use public datasets only.
+
+## Run it
+
+```bash
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+
+python scripts/prepare_movielens.py   # download and convert the data
+pytest                                # tests (no download needed)
+python -m recommender.evaluate        # Precision@10 and Recall@10
+uvicorn recommender.api:app           # then open http://127.0.0.1:8000/docs
+```
+
+Set `DATA_DIR` to serve files from somewhere other than `data/processed`.
+
+## API
+
+| Endpoint | Returns |
+| --- | --- |
+| `GET /health` | Status, item count and user count |
+| `GET /recommend/{user_id}?n=10&method=collaborative` | Items for a user. `method`: `collaborative`, `content` or `popular` |
+| `GET /similar/{item_id}?n=10&method=content` | Similar items. `method`: `content` or `collaborative` |
+
+New users have no history, so they get popular items. `method_used` in the
+response shows which method answered.
+
+## How it works
+
+- **Content-based:** TF-IDF on each item's title and text, compared by cosine similarity with the items the user rated 4 or higher.
+- **Collaborative:** item-item cosine similarity on the ratings matrix.
+- **Popular:** most-rated items. This is the fallback and the baseline to beat.
+- **Evaluation:** the latest 20% of each user's ratings is held out for testing.
