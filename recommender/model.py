@@ -70,18 +70,14 @@ class Recommender:
                 return method, results
         return "popular", self._top(self._popularity, seen, n)
 
-    def similar(
-        self, item_id: str, n: int = 10, method: str = "content"
-    ) -> list[dict]:
+    def similar(self, item_id: str, n: int = 10, method: str = "content") -> list[dict]:
         """Items most similar to item_id. Raises KeyError if it is unknown."""
         if method not in self._vectors:
             raise ValueError(f"method must be one of {tuple(self._vectors)}")
         item = np.array([self.item_index[item_id]])
         return self._top(self._score(method, item, np.ones(1)), item, n)
 
-    def _score(
-        self, method: str, liked: np.ndarray, weights: np.ndarray
-    ) -> np.ndarray:
+    def _score(self, method: str, liked: np.ndarray, weights: np.ndarray) -> np.ndarray:
         vectors = self._vectors[method]
         profile = vectors[liked].T @ weights
         return vectors @ profile

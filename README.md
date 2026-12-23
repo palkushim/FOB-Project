@@ -1,5 +1,7 @@
 # Product Recommendation Engine
 
+[![CI](https://github.com/palkushim/FOB-Project/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/palkushim/FOB-Project/actions/workflows/ci.yml)
+
 Collaborative and content-based recommendations, served from a FastAPI endpoint.
 
 Stack: Pandas, scikit-learn, FastAPI.
@@ -23,7 +25,7 @@ Data files are not committed. Use public datasets only.
 
 ```bash
 python -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
+pip install -r requirements-dev.txt
 
 python scripts/prepare_movielens.py   # download and convert the data
 pytest                                # tests (no download needed)
@@ -32,6 +34,15 @@ uvicorn recommender.api:app           # then open http://127.0.0.1:8000/docs
 ```
 
 Set `DATA_DIR` to serve files from somewhere other than `data/processed`.
+
+### With Docker
+
+Prepare the data first (above), then mount it. The image contains no data.
+
+```bash
+docker build -t recommender .
+docker run --rm -p 8000:8000 -v "$PWD/data/processed:/data:ro" recommender
+```
 
 ## API
 
@@ -50,3 +61,7 @@ response shows which method answered.
 - **Collaborative:** item-item cosine similarity on the ratings matrix.
 - **Popular:** most-rated items. This is the fallback and the baseline to beat.
 - **Evaluation:** the latest 20% of each user's ratings is held out for testing.
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the review rules, checks and releases.

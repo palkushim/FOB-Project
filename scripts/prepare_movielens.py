@@ -5,10 +5,12 @@ Usage: python scripts/prepare_movielens.py
 
 import argparse
 import io
+import ssl
 import urllib.request
 import zipfile
 from pathlib import Path
 
+import certifi
 import pandas as pd
 
 URL = "https://files.grouplens.org/datasets/movielens/ml-latest-small.zip"
@@ -16,7 +18,9 @@ URL = "https://files.grouplens.org/datasets/movielens/ml-latest-small.zip"
 
 def main(output_dir: Path) -> None:
     print(f"Downloading {URL}")
-    with urllib.request.urlopen(URL, timeout=60) as response:
+    # certifi: some systems do not trust the site's certificate authority yet.
+    context = ssl.create_default_context(cafile=certifi.where())
+    with urllib.request.urlopen(URL, timeout=60, context=context) as response:
         archive = zipfile.ZipFile(io.BytesIO(response.read()))
 
     def read(name: str) -> pd.DataFrame:
