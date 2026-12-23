@@ -8,6 +8,10 @@ Both personalised methods represent every item as a unit-length vector:
 The dot product of two vectors is then their cosine similarity. A user is
 scored by comparing all items with the ones that user liked. Similarities are
 computed per request, so no item x item matrix is held in memory.
+
+Text similarity alone favours obscure items that few people want, so content
+recommendations are also weighted by popularity. The weight is 1 + number of
+ratings: an item nobody has rated yet can still be recommended.
 """
 
 import numpy as np
@@ -65,7 +69,10 @@ class Recommender:
             liked, weights = seen[is_liked], row.data[is_liked]
 
         if method != "popular" and len(liked):
-            results = self._top(self._score(method, liked, weights), seen, n)
+            scores = self._score(method, liked, weights)
+            if method == "content":
+                scores = scores * (1 + self._popularity)
+            results = self._top(scores, seen, n)
             if results:
                 return method, results
         return "popular", self._top(self._popularity, seen, n)

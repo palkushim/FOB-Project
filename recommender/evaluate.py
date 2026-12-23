@@ -4,6 +4,9 @@ Usage: python -m recommender.evaluate --data-dir data/processed --k 10
 
 Each user's most recent 20% of ratings is held out. A held-out item counts as
 relevant if the user liked it. "popular" is the baseline the others must beat.
+
+When tuning, add --validation: it drops the test ratings and splits the rest
+again, so the test numbers stay an honest check of the final model.
 """
 
 import argparse
@@ -55,6 +58,10 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--data-dir", default="data/processed")
     parser.add_argument("--k", type=int, default=10)
+    parser.add_argument("--validation", action="store_true")
     args = parser.parse_args()
-    table = evaluate(*load_dataset(args.data_dir), k=args.k)
+    items, ratings = load_dataset(args.data_dir)
+    if args.validation:
+        ratings, _ = split_by_time(ratings)
+    table = evaluate(items, ratings, k=args.k)
     print(table.to_string(index=False, float_format="{:.4f}".format))
