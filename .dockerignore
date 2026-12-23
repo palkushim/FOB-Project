@@ -1,0 +1,4 @@
+*
+!requirements.txt
+!recommender/
+**/__pycache__
