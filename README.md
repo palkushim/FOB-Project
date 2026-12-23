@@ -57,10 +57,26 @@ response shows which method answered.
 
 ## How it works
 
-- **Content-based:** TF-IDF on each item's title and text, compared by cosine similarity with the items the user rated 4 or higher.
+- **Content-based:** TF-IDF on each item's title and text, compared by cosine similarity with the items the user rated 4 or higher. Recommendations are then weighted by popularity (1 + number of ratings), so unrated items can still appear.
 - **Collaborative:** item-item cosine similarity on the ratings matrix.
 - **Popular:** most-rated items. This is the fallback and the baseline to beat.
 - **Evaluation:** the latest 20% of each user's ratings is held out for testing.
+
+## Results
+
+MovieLens ml-latest-small, held-out test ratings, 590 users:
+
+| Method | Precision@10 | Recall@10 | Against the baseline |
+| --- | --- | --- | --- |
+| Collaborative | 0.0792 | 0.0830 | Better |
+| Content-based | 0.0536 | 0.0498 | About the same |
+| Popular (baseline) | 0.0561 | 0.0493 | |
+
+- Collaborative is the default because it clearly wins: +0.023 precision, 95% interval +0.014 to +0.032.
+- Content-based scored 0.0095 before popularity weighting. It is now level with the baseline (95% interval -0.009 to +0.004), not better. Its use is items with few or no ratings, which collaborative cannot recommend.
+
+Reproduce with `python -m recommender.evaluate`. When tuning, use `--validation`
+and leave the test numbers for the final check.
 
 ## Contributing
 

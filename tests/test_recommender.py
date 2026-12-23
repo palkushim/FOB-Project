@@ -66,6 +66,20 @@ def test_user_without_likes_gets_popular_unseen_items(model):
     assert "p3" not in ids(results)
 
 
+def test_content_prefers_popular_items_but_keeps_unrated_ones():
+    items = pd.DataFrame(
+        [(i, "Shoes", "running") for i in ("liked", "unrated", "popular")],
+        columns=["item_id", "title", "text"],
+    )
+    ratings = pd.DataFrame(
+        [("alice", "liked", 5, 1), ("bob", "popular", 5, 1)],
+        columns=["user_id", "item_id", "rating", "timestamp"],
+    )
+    used, results = Recommender(items, ratings).recommend("alice", method="content")
+    assert used == "content"
+    assert ids(results) == ["popular", "unrated"]
+
+
 def test_similar_excludes_the_item_itself(model):
     assert ids(model.similar("p3")) == ["p4"]
 
